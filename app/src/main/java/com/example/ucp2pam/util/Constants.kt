@@ -11,5 +11,5 @@ object Constants {
      *   misalnya "http://192.168.1.10:3000/api/v1/".
      * Wajib diakhiri tanda "/" karena dibutuhkan Retrofit.
      */
-    const val BASE_URL = "http://10.0.2.2:3000/api/v1/"
+    const val BASE_URL = "http://localhost:3000/api/v1/"
 }
