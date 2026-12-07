@@ -20,6 +20,7 @@ import com.example.ucp2pam.ui.screen.LoginScreen
 import com.example.ucp2pam.ui.viewmodel.LoginViewModel
 import com.example.ucp2pam.ui.viewmodel.SessionViewModel
 import com.example.ucp2pam.ui.viewmodel.ViewModelFactory
+import com.example.ucp2pam.ui.viewmodel.KatalogViewModel
 
 @Composable
 fun AppNavHost(factory: ViewModelFactory) {
@@ -70,10 +71,15 @@ fun AppNavHost(factory: ViewModelFactory) {
         }
 
         composable(Routes.KATALOG) {
+            // ViewModel dibuat per-layar; data dimuat ulang tiap kali layar ini dibuka baru.
+            val katalogViewModel: KatalogViewModel = viewModel(factory = factory)
             KatalogScreen(
+                viewModel = katalogViewModel,
                 username = username ?: "",
-                onLogout = sessionViewModel::logout
+                onLogout = sessionViewModel::logout,
+                modifier = Modifier.systemBarsPadding()
             )
+
         }
     }
 }
