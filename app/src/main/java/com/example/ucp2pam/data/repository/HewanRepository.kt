@@ -2,6 +2,7 @@ package com.example.ucp2pam.data.repository
 
 import com.example.ucp2pam.data.local.TokenManager
 import com.example.ucp2pam.data.model.Hewan
+import com.example.ucp2pam.data.model.HewanRequest
 import com.example.ucp2pam.data.remote.ApiService
 import com.example.ucp2pam.util.ApiResult
 import com.example.ucp2pam.util.errorMessage
@@ -9,7 +10,7 @@ import kotlinx.coroutines.CancellationException
 import retrofit2.Response
 import java.io.IOException
 
-/** Mengurus data katalog hewan. Create/Update/Delete ditambahkan di Tahap 8. */
+/** Mengurus data katalog hewan (Read, Create, Update, Delete). */
 class HewanRepository(
     private val api: ApiService,
     private val tokenManager: TokenManager
@@ -19,6 +20,45 @@ class HewanRepository(
     suspend fun getHewan(): ApiResult<List<Hewan>> {
         return when (val result = safeCall { api.getHewan() }) {
             is ApiResult.Success -> ApiResult.Success(result.data.data ?: emptyList())
+            is ApiResult.Error -> result
+        }
+    }
+
+    /** Mengambil satu hewan (dipakai form Ubah). */
+    suspend fun getHewanById(id: Int): ApiResult<Hewan> {
+        return when (val result = safeCall { api.getHewanById(id) }) {
+            is ApiResult.Success ->
+                result.data.data?.let { ApiResult.Success(it) }
+                    ?: ApiResult.Error("Data hewan tidak ditemukan")
+            is ApiResult.Error -> result
+        }
+    }
+
+    /** Menambah hewan baru (POST /hewan). */
+    suspend fun createHewan(request: HewanRequest): ApiResult<Hewan> {
+        return when (val result = safeCall { api.createHewan(request) }) {
+            is ApiResult.Success ->
+                result.data.data?.let { ApiResult.Success(it) }
+                    ?: ApiResult.Error("Respons server tidak berisi data")
+            is ApiResult.Error -> result
+        }
+    }
+
+    /** Mengubah hewan (PUT /hewan/{id}). */
+    suspend fun updateHewan(id: Int, request: HewanRequest): ApiResult<Hewan> {
+        return when (val result = safeCall { api.updateHewan(id, request) }) {
+            is ApiResult.Success ->
+                result.data.data?.let { ApiResult.Success(it) }
+                    ?: ApiResult.Error("Respons server tidak berisi data")
+            is ApiResult.Error -> result
+        }
+    }
+
+    /** Menghapus hewan (DELETE /hewan/{id}). Mengembalikan pesan dari backend. */
+    suspend fun deleteHewan(id: Int): ApiResult<String> {
+        return when (val result = safeCall { api.deleteHewan(id) }) {
+            is ApiResult.Success ->
+                ApiResult.Success(result.data.message ?: "Data hewan berhasil dihapus")
             is ApiResult.Error -> result
         }
     }
