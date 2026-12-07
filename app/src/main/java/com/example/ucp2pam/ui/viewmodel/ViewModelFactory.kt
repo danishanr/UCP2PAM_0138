@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.ucp2pam.data.AppContainer
 
-/** Pabrik ViewModel. ViewModel Katalog ditambahkan di Tahap 7. */
+/** Pabrik ViewModel. */
 class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -14,6 +14,8 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
                 LoginViewModel(container.authRepository) as T
             modelClass.isAssignableFrom(SessionViewModel::class.java) ->
                 SessionViewModel(container.authRepository) as T
+            modelClass.isAssignableFrom(KatalogViewModel::class.java) ->
+                KatalogViewModel(container.hewanRepository) as T
             else -> throw IllegalArgumentException("ViewModel tidak dikenal: ${modelClass.name}")
         }
     }
