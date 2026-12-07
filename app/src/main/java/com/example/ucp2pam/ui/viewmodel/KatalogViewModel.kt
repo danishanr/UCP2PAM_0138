@@ -16,7 +16,8 @@ data class KatalogUiState(
     val items: List<Hewan> = emptyList(),   // semua data dari backend
     val query: String = "",                 // teks pencarian
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,       // error saat memuat daftar
+    val infoMessage: String? = null         // pesan singkat (Snackbar): hasil simpan/hapus
 ) {
     /** Data yang tampil: hasil filter nama/jenis dari teks pencarian (Search). */
     val filteredItems: List<Hewan>
@@ -38,7 +39,7 @@ class KatalogViewModel(private val repository: HewanRepository) : ViewModel() {
         loadHewan()
     }
 
-    /** Mengambil data dari backend. Dipanggil saat layar dibuka dan saat "Muat Ulang". */
+    /** Mengambil data dari backend. */
     fun loadHewan() {
         if (_uiState.value.isLoading) return
 
@@ -56,5 +57,37 @@ class KatalogViewModel(private val repository: HewanRepository) : ViewModel() {
 
     fun onQueryChange(value: String) {
         _uiState.update { it.copy(query = value) }
+    }
+
+    /** DELETE: hapus di backend, lalu buang dari daftar lokal bila berhasil. */
+    fun deleteHewan(id: Int) {
+        if (_uiState.value.isLoading) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            when (val result = repository.deleteHewan(id)) {
+                is ApiResult.Success ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            items = it.items.filterNot { h -> h.id == id },
+                            infoMessage = result.data
+                        )
+                    }
+                is ApiResult.Error ->
+                    _uiState.update { it.copy(isLoading = false, infoMessage = result.message) }
+            }
+        }
+    }
+
+    /** Menampilkan pesan singkat (dipanggil setelah kembali dari form). */
+    fun showMessage(message: String) {
+        _uiState.update { it.copy(infoMessage = message) }
+    }
+
+    /** Dipanggil layar setelah Snackbar ditampilkan. */
+    fun onMessageShown() {
+        _uiState.update { it.copy(infoMessage = null) }
     }
 }
