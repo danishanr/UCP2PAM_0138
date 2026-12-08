@@ -49,6 +49,7 @@ import com.example.ucp2pam.data.model.Hewan
 import com.example.ucp2pam.ui.viewmodel.KatalogViewModel
 import java.text.NumberFormat
 import java.util.Locale
+import androidx.compose.material.icons.filled.Search
 
 @Composable
 fun KatalogScreen(
@@ -142,6 +143,7 @@ fun KatalogScreen(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
                 placeholder = { Text("Cari nama atau jenis hewan") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
