@@ -13,9 +13,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ucp2pam.ui.viewmodel.FormViewModel
+
 
 /** Layar form untuk Tambah dan Ubah hewan. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,7 +61,11 @@ fun FormScreen(
         topBar = {
             TopAppBar(
                 title = { Text(if (state.isEditMode) "Ubah Hewan" else "Tambah Hewan") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } }
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                }
             )
         }
     ) { innerPadding ->
